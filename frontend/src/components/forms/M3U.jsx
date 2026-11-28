@@ -97,6 +97,7 @@ const M3U = ({
       stale_stream_days: 7,
       priority: 0,
       enable_vod: false,
+      xc_live_format: 'ts',
       hash_key: [],
     },
 
@@ -133,6 +134,7 @@ const M3U = ({
             ? m3uAccount.priority
             : 0,
         enable_vod: m3uAccount.enable_vod || false,
+        xc_live_format: m3uAccount.xc_live_format || 'ts',
         hash_key: m3uAccount.hash_key
           ? m3uAccount.hash_key.split(',').filter(Boolean)
           : [],
@@ -315,6 +317,19 @@ const M3U = ({
                     label="Password"
                     description="Password for Xtream Codes authentication (leave empty to keep existing)"
                     {...form.getInputProps('password')}
+                  />
+                  <Select
+                    id="xc_live_format"
+                    name="xc_live_format"
+                    label="Live Stream Format"
+                    description="Format requested from the provider for live channels"
+                    allowDeselect={false}
+                    data={[
+                      { value: 'ts', label: 'MPEG-TS (.ts)' },
+                      { value: 'm3u8', label: 'HLS (.m3u8)' },
+                    ]}
+                    {...form.getInputProps('xc_live_format')}
+                    key={form.key('xc_live_format')}
                   />
                 </>
               )}

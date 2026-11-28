@@ -51,7 +51,9 @@ def _resolve_live_stream_url(stream, m3u_account, m3u_profile):
             password,
             content_path="live",
             stream_id=str(stream.stream_id),
-            extension="ts",
+            extension="m3u8"
+            if (m3u_account.custom_properties or {}).get("xc_live_format") == "m3u8"
+            else "ts",
         )
 
     return transform_url(
