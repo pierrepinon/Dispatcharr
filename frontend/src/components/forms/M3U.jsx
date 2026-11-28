@@ -94,7 +94,6 @@ const M3U = ({
       create_epg: false,
       username: '',
       password: '',
-      stream_output_format: 'ts',
       stale_stream_days: 7,
       priority: 0,
       enable_vod: false,
@@ -124,7 +123,6 @@ const M3U = ({
         account_type: m3uAccount.account_type,
         username: m3uAccount.username ?? '',
         password: '',
-        stream_output_format: m3uAccount.stream_output_format || 'ts',
         stale_stream_days:
           m3uAccount.stale_stream_days !== undefined &&
           m3uAccount.stale_stream_days !== null
@@ -317,18 +315,6 @@ const M3U = ({
                     label="Password"
                     description="Password for Xtream Codes authentication (leave empty to keep existing)"
                     {...form.getInputProps('password')}
-                  />
-                  <Select
-                    id="stream_output_format"
-                    name="stream_output_format"
-                    label="Provider stream format"
-                    description="Container requested from the provider for live stream URLs (.ts = MPEG-TS, .m3u8 = HLS). Applied on account refresh."
-                    data={[
-                      { value: 'ts', label: 'MPEG-TS (.ts)' },
-                      { value: 'm3u8', label: 'HLS (.m3u8)' },
-                    ]}
-                    key={form.key('stream_output_format')}
-                    {...form.getInputProps('stream_output_format')}
                   />
                 </>
               )}

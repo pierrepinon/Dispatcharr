@@ -51,7 +51,7 @@ def _resolve_live_stream_url(stream, m3u_account, m3u_profile):
             password,
             content_path="live",
             stream_id=str(stream.stream_id),
-            extension=getattr(m3u_account, "stream_output_format", None) or "ts",
+            extension="ts",
         )
 
     return transform_url(

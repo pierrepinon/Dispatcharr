@@ -88,21 +88,6 @@ class M3UAccount(models.Model):
     account_type = models.CharField(choices=Types.choices, default=Types.STADNARD)
     username = models.CharField(max_length=255, null=True, blank=True)
     password = models.CharField(max_length=255, null=True, blank=True)
-
-    class StreamOutputFormat(models.TextChoices):
-        TS = "ts", "MPEG-TS (.ts)"
-        HLS = "m3u8", "HLS (.m3u8)"
-
-    stream_output_format = models.CharField(
-        max_length=8,
-        choices=StreamOutputFormat.choices,
-        default=StreamOutputFormat.TS,
-        help_text=(
-            "Extension des URL de flux générées côté provider pour les comptes "
-            "Xtream Codes (XC) : .ts (MPEG-TS) ou .m3u8 (HLS). Appliqué à l'ingest "
-            "(refresh du compte)."
-        ),
-    )
     custom_properties = models.JSONField(default=dict, blank=True, null=True)
     refresh_interval = models.IntegerField(default=0)
     refresh_task = models.ForeignKey(
