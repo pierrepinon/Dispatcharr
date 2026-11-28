@@ -199,6 +199,7 @@ class M3UAccountSerializer(serializers.ModelSerializer):
             "account_type",
             "username",
             "password",
+            "stream_output_format",
             "stale_stream_days",
             "priority",
             "hash_key",

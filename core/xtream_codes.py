@@ -273,9 +273,14 @@ class Client:
             logger.error(traceback.format_exc())
             raise
 
-    def get_stream_url(self, stream_id):
-        """Get the playback URL for a stream"""
-        return f"{self.server_url}/live/{self.username}/{self.password}/{stream_id}.ts"
+    def get_stream_url(self, stream_id, extension="ts"):
+        """Get the playback URL for a stream.
+
+        `extension` selects the container the provider is asked for
+        (``ts`` for MPEG-TS, ``m3u8`` for HLS); defaults to ``ts``.
+        """
+        ext = (extension or "ts").lstrip(".")
+        return f"{self.server_url}/live/{self.username}/{self.password}/{stream_id}.{ext}"
 
     def get_episode_stream_url(self, stream_id, container_extension='mp4'):
         """Get the playback URL for an episode stream"""

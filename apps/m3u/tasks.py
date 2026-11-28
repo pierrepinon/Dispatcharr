@@ -1183,7 +1183,10 @@ def process_xc_category_direct(account_id, batch, groups, hash_keys):
                                 provider_stream_id = int(raw_stream_id)
                             except (ValueError, TypeError):
                                 pass
-                        url = xc_client.get_stream_url(stream["stream_id"])
+                        url = xc_client.get_stream_url(
+                            stream["stream_id"],
+                            extension=getattr(account, "stream_output_format", None) or "ts",
+                        )
                         tvg_id = stream.get("epg_channel_id", "")
                         tvg_logo = stream.get("stream_icon", "")
                         group_title = group_name

@@ -137,3 +137,69 @@ class VodStreamUrlTests(TestCase):
             url,
             "https://myserver.fun/server1/series/alice/secret/888.mp4",
         )
+
+
+class StreamOutputFormatTests(TestCase):
+    """The per-account provider stream format (ts vs m3u8) must drive both the
+    ingest URL (XC client) and the playback URL resolution."""
+
+    def _make_account(self, fmt):
+        account = M3UAccount.objects.create(
+            name=f"XC fmt={fmt}",
+            account_type="XC",
+            server_url="https://myserver.fun",
+            username="alice",
+            password="secret",
+            stream_output_format=fmt,
+        )
+        return account
+
+    def test_default_is_ts(self):
+        from core.xtream_codes import Client as XtreamCodesClient
+
+        account = M3UAccount.objects.create(
+            name="XC default",
+            account_type="XC",
+            server_url="https://myserver.fun",
+            username="alice",
+            password="secret",
+        )
+        client = XtreamCodesClient("https://myserver.fun", "alice", "secret")
+        self.assertEqual(
+            client.get_stream_url(123),
+            "https://myserver.fun/live/alice/secret/123.ts",
+        )
+        self.assertEqual(account.stream_output_format, "ts")
+
+    def test_get_stream_url_extension(self):
+        from core.xtream_codes import Client as XtreamCodesClient
+
+        client = XtreamCodesClient("https://myserver.fun", "alice", "secret")
+        self.assertEqual(
+            client.get_stream_url(123, extension="m3u8"),
+            "https://myserver.fun/live/alice/secret/123.m3u8",
+        )
+
+    def test_playback_url_uses_account_format_m3u8(self):
+        account = self._make_account("m3u8")
+        profile = M3UAccountProfile.objects.get(m3u_account=account, is_default=True)
+        stream = Stream.objects.create(
+            name="Ch",
+            m3u_account=account,
+            stream_id="12345",
+            url="https://myserver.fun/live/alice/secret/12345.ts",
+        )
+        url = _resolve_live_stream_url(stream, account, profile)
+        self.assertEqual(url, "https://myserver.fun/live/alice/secret/12345.m3u8")
+
+    def test_playback_url_uses_account_format_ts(self):
+        account = self._make_account("ts")
+        profile = M3UAccountProfile.objects.get(m3u_account=account, is_default=True)
+        stream = Stream.objects.create(
+            name="Ch",
+            m3u_account=account,
+            stream_id="12345",
+            url="https://myserver.fun/live/alice/secret/12345.m3u8",
+        )
+        url = _resolve_live_stream_url(stream, account, profile)
+        self.assertEqual(url, "https://myserver.fun/live/alice/secret/12345.ts")
