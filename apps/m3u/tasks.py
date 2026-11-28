@@ -968,6 +968,7 @@ def collect_xc_streams(account_id, enabled_groups):
             account.get_user_agent_string(),
         ) as xc_client:
 
+            live_format = (account.custom_properties or {}).get("xc_live_format", "ts")
             stream_url_prefix = (
                 f"{xc_client.server_url.rstrip('/')}/live/"
                 f"{xc_client.username}/{xc_client.password}/"
@@ -1024,7 +1025,7 @@ def collect_xc_streams(account_id, enabled_groups):
                 }
                 all_streams.append({
                     "name": stream_name,
-                    "url": f"{stream_url_prefix}{stream_id}.ts",
+                    "url": f"{stream_url_prefix}{stream_id}.{live_format}",
                     "attributes": attributes,
                 })
                 filtered_count += 1
@@ -1183,7 +1184,10 @@ def process_xc_category_direct(account_id, batch, groups, hash_keys):
                                 provider_stream_id = int(raw_stream_id)
                             except (ValueError, TypeError):
                                 pass
-                        url = xc_client.get_stream_url(stream["stream_id"])
+                        url = xc_client.get_stream_url(
+                            stream["stream_id"],
+                            (account.custom_properties or {}).get("xc_live_format", "ts"),
+                        )
                         tvg_id = stream.get("epg_channel_id", "")
                         tvg_logo = stream.get("stream_icon", "")
                         group_title = group_name
